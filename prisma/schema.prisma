@@ -1,0 +1,133 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum DiaryRole {
+  MEMBER
+}
+
+enum Companion {
+  PANCAKE
+  PEACH
+}
+
+enum MemoryStatus {
+  PLANNED
+  COMPLETED
+}
+
+model User {
+  id              String        @id @default(cuid())
+  googleSubjectId String        @unique
+  email           String        @unique
+  displayName     String
+  avatarUrl       String?
+  companion       Companion?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  memberships     DiaryMember[]
+  createdMemories Memory[]      @relation("MemoryCreatedBy")
+  updatedMemories Memory[]      @relation("MemoryUpdatedBy")
+  notes           Note[]
+}
+
+model Diary {
+  id        String        @id @default(cuid())
+  name      String
+  timezone  String
+  createdAt DateTime      @default(now())
+  members   DiaryMember[]
+  memories  Memory[]
+}
+
+model DiaryMember {
+  id       String    @id @default(cuid())
+  diaryId  String
+  userId   String
+  role     DiaryRole @default(MEMBER)
+  joinedAt DateTime  @default(now())
+  diary    Diary     @relation(fields: [diaryId], references: [id], onDelete: Cascade)
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([diaryId, userId])
+  @@index([userId])
+}
+
+model Memory {
+  id                   String       @id @default(cuid())
+  diaryId              String
+  title                String
+  description          String?
+  eventDate            DateTime     @db.Date
+  startTime            String?
+  status               MemoryStatus
+  googlePhotosAlbumUrl String?
+  createdById          String
+  updatedById          String
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+  deletedAt            DateTime?
+  diary                Diary        @relation(fields: [diaryId], references: [id], onDelete: Cascade)
+  createdBy            User         @relation("MemoryCreatedBy", fields: [createdById], references: [id])
+  updatedBy            User         @relation("MemoryUpdatedBy", fields: [updatedById], references: [id])
+  locations            Location[]
+  notes                Note[]
+  tags                 MemoryTag[]
+
+  @@index([diaryId, eventDate])
+  @@index([diaryId, status])
+  @@index([diaryId, deletedAt])
+}
+
+model Location {
+  id               String   @id @default(cuid())
+  memoryId         String
+  placeName        String
+  formattedAddress String?
+  latitude         Decimal  @db.Decimal(9, 6)
+  longitude        Decimal  @db.Decimal(9, 6)
+  googlePlaceId    String?
+  visitOrder       Int
+  note             String?
+  arrivalTime      String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  memory           Memory   @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+
+  @@index([memoryId, visitOrder])
+  @@index([googlePlaceId])
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  memoryId  String?
+  authorId  String
+  content   String
+  color     String   @default("sand")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  memory    Memory?  @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id])
+
+  @@index([memoryId])
+}
+
+model Tag {
+  id       String      @id @default(cuid())
+  name     String      @unique
+  memories MemoryTag[]
+}
+
+model MemoryTag {
+  memoryId String
+  tagId    String
+  memory   Memory @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+  tag      Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([memoryId, tagId])
+}

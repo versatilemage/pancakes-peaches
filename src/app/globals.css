@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f5f0e8;
+  --warm-sand: #e6d8c8;
+  --deep-wine: #813f4b;
+  --muted-rose: #b98583;
+  --sage: #9b9b80;
+  --ink: #34302d;
+  --soft-grey: #827b73;
+  --fine-border: #ded5ca;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-warm-sand: var(--warm-sand);
+  --color-deep-wine: var(--deep-wine);
+  --color-muted-rose: var(--muted-rose);
+  --color-sage: var(--sage);
+  --color-ink: var(--ink);
+  --color-soft-grey: var(--soft-grey);
+  --color-fine-border: var(--fine-border);
+  --font-sans: var(--font-dm-sans);
+  --font-serif: var(--font-cormorant);
+  --font-hand: var(--font-caveat);
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-dm-sans), "Segoe UI", sans-serif;
+}
+
+body::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+}
+
+:focus-visible {
+  outline: 2px solid var(--deep-wine);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
